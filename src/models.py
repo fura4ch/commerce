@@ -12,7 +12,6 @@ class Product:
 
     name: str
     description: str
-    price: float
     quantity: int
 
     def __init__(
@@ -20,13 +19,47 @@ class Product:
     ) -> None:
         self.name = name
         self.description = description
-        self.price = price
+        self.__price = price
         self.quantity = quantity
+
+    @property
+    def price(self) -> float:
+        return self.__price
+
+    @price.setter
+    def price(self, new_price: float) -> None:
+        if new_price <= 0:
+            print("Цена не должна быть нулевая или отрицательная")
+            return
+        if new_price < self.__price:
+            answer = input("Понизить цену? (y/n): ")
+            if answer.lower() != "y":
+                return
+        self.__price = new_price
+
+    @classmethod
+    def new_product(
+        cls,
+        data: dict[str, Any],
+        products_list: list[Product] | None = None,
+    ) -> Product:
+        if products_list is not None:
+            for product in products_list:
+                if product.name == data["name"]:
+                    product.quantity += data["quantity"]
+                    product.price = max(product.price, data["price"])
+                    return product
+        return cls(
+            name=data["name"],
+            description=data["description"],
+            price=data["price"],
+            quantity=data["quantity"],
+        )
 
     def __repr__(self) -> str:
         return (
             f"Product(name={self.name!r}, description={self.description!r}, "
-            f"price={self.price}, quantity={self.quantity})"
+            f"price={self.__price}, quantity={self.quantity})"
         )
 
 
@@ -38,21 +71,31 @@ class Category:
 
     name: str
     description: str
-    products: list[Product]
 
     def __init__(
         self, name: str, description: str, products: list[Product]
     ) -> None:
         self.name = name
         self.description = description
-        self.products = products
+        self.__products = products
         Category.category_count += 1
         Category.product_count += len(products)
+
+    def add_product(self, product: Product) -> None:
+        self.__products.append(product)
+        Category.product_count += 1
+
+    @property
+    def products(self) -> str:
+        return "".join(
+            f"{p.name}, {int(p.price)} руб. Остаток: {p.quantity} шт.\n"
+            for p in self.__products
+        )
 
     def __repr__(self) -> str:
         return (
             f"Category(name={self.name!r}, description={self.description!r}, "
-            f"products={len(self.products)})"
+            f"products={len(self.__products)})"
         )
 
 
